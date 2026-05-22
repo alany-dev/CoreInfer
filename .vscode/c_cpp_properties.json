@@ -1,0 +1,21 @@
+{
+    "configurations": [
+        {
+            "name": "Linux",
+            "includePath": [
+                "${workspaceFolder}/**"
+            ],
+            "defines": [],
+            "compilerPath": "/usr/bin/clang",
+            "cStandard": "c23",
+            "cppStandard": "c++23",
+            "intelliSenseMode": "linux-clang-x64",
+            "compileCommands": [
+                "${workspaceFolder}/build/cuda-debug/compile_commands.json",
+                "${workspaceFolder}/build/cpu-debug/compile_commands.json",
+                "${workspaceFolder}/build/cpu-release/compile_commands.json"
+            ]
+        }
+    ],
+    "version": 4
+}

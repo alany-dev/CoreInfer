@@ -1,0 +1,23 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "CoreInfer: Build + Debug main",
+            "type": "cppdbg",
+            "request": "launch",
+            "preLaunchTask": "CoreInfer: Build debug",
+            "program": "${workspaceFolder}/build/cuda-debug/bin/main",
+            "cwd": "${workspaceFolder}",
+            "MIMode": "gdb",
+            "miDebuggerPath": "/usr/local/cuda-13.0/bin/cuda-gdb",
+            "environment": [
+                {
+                    "name": "LD_LIBRARY_PATH",
+                    "value": "${workspaceFolder}/build/cuda-debug/lib:/usr/local/cuda-13.0/lib64:/usr/lib/x86_64-linux-gnu:/lib/x86_64-linux-gnu"
+                }
+            ],
+            "stopAtEntry": false,
+            "externalConsole": false
+        }
+    ]
+}

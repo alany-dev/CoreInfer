@@ -1,0 +1,8 @@
+@PACKAGE_INIT@
+
+include("${CMAKE_CURRENT_LIST_DIR}/CoreInferTargets.cmake")
+
+set(CoreInfer_INCLUDE_DIRS "@CMAKE_INSTALL_FULL_INCLUDEDIR@")
+set(CoreInfer_LIBRARIES CoreInfer::CoreInfer)
+
+check_required_components(CoreInfer)
