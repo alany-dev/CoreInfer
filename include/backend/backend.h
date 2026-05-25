@@ -13,7 +13,8 @@
 
 // ==================== 后端提供者接口 ====================
 // 设备能力描述
-struct BackendInfo {
+struct BackendInfo
+{
     size_t id            = 0;           // 设备ID
     size_t total_memory  = 0;           // 总内存/显存（字节）
     size_t used_memory   = 0;           // 已用内存/显存（字节）

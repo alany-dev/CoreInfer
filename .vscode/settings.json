@@ -3,5 +3,13 @@
     "C_Cpp.default.compilerPath": "/usr/bin/clang",
     "C_Cpp.default.cStandard": "c23",
     "C_Cpp.default.cppStandard": "c++23",
-    "cmake.buildBeforeRun": false
+    "C_Cpp.default.compileCommands": "${workspaceFolder}/build/cuda-debug/compile_commands.json",
+    "cmake.buildBeforeRun": false,
+    "C_Cpp.clang_format_path": "${workspaceFolder}/.tools/clang-format-15/root/usr/bin/clang-format-15",
+    "clangd.path": "/usr/lib/llvm-12/bin/clangd",
+    "clangd.arguments": [
+        "--compile-commands-dir=${workspaceFolder}/build/cuda-debug",
+        "--query-driver=/usr/bin/c++,/usr/bin/g++,/usr/bin/clang++,/usr/bin/clang"
+    ],
+    "editor.formatOnSave": false
 }

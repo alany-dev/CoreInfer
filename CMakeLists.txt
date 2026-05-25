@@ -29,11 +29,49 @@ project(
     VERSION 0.1.0
 )
 
+set(COREINFER_COMMON_CXX_OPTIONS
+    -mavx2
+    -mf16c
+    -mfma
+    -fopenmp
+)
+set(COREINFER_DEBUG_CXX_OPTIONS
+    -O0
+    -g3
+    -fno-omit-frame-pointer
+    -fno-inline
+)
+set(COREINFER_RELEASE_CXX_OPTIONS
+    -O3
+)
+set(COREINFER_DEBUG_CUDA_OPTIONS
+    -G
+    -lineinfo
+    -Xcompiler=-fno-omit-frame-pointer
+)
+set(COREINFER_RELEASE_CUDA_OPTIONS
+    -O3
+)
+
+function(coreinfer_apply_compile_options target_name)
+    target_compile_options(${target_name} PRIVATE
+        $<$<COMPILE_LANGUAGE:CXX>:${COREINFER_COMMON_CXX_OPTIONS}>
+        $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CONFIG:Debug>>:${COREINFER_DEBUG_CXX_OPTIONS}>
+        $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<NOT:$<CONFIG:Debug>>>:${COREINFER_RELEASE_CXX_OPTIONS}>
+    )
+
+    if(BACKEND_CUDA)
+        target_compile_options(${target_name} PRIVATE
+            $<$<AND:$<COMPILE_LANGUAGE:CUDA>,$<CONFIG:Debug>>:${COREINFER_DEBUG_CUDA_OPTIONS}>
+            $<$<AND:$<COMPILE_LANGUAGE:CUDA>,$<NOT:$<CONFIG:Debug>>>:${COREINFER_RELEASE_CUDA_OPTIONS}>
+        )
+    endif()
+endfunction()
+
 # CPU配置，avx2，openmp,fma
 if(BACKEND_CPU)
     find_package(OpenMP REQUIRED)
     add_definitions(-DBACKEND_CPU)
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -mavx2 -mf16c -mfma -fopenmp ")
 endif()
 
 # cuda配置,avx2,openmp,fma
@@ -47,7 +85,6 @@ if(BACKEND_CUDA)
     find_package(CUDAToolkit REQUIRED)
 
     set(CMAKE_CUDA_ARCHITECTURES "native")  # 常见现代GPU架构
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -mavx2 -mf16c -mfma -fopenmp ")
 endif()
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/bin)
@@ -94,6 +131,7 @@ endif()
 
 # ------------------------- 主库构建 -------------------------
 add_library(${PROJECT_NAME} SHARED ${SRC_FILES})
+coreinfer_apply_compile_options(${PROJECT_NAME})
 
 # 设置库的属性
 set_target_properties(${PROJECT_NAME} PROPERTIES
@@ -219,6 +257,7 @@ if(BUILD_TEST)
     foreach(test_file ${TEST_FILES})
         get_filename_component(test_name ${test_file} NAME_WE)
         add_executable(${test_name} ${test_file})
+        coreinfer_apply_compile_options(${test_name})
         target_link_libraries(${test_name} PRIVATE ${PROJECT_NAME})
         if(test_name STREQUAL "gguf_parser_test")
            target_link_libraries(${test_name} PRIVATE GTest::gtest)
@@ -242,4 +281,3 @@ if(BUILD_TEST)
         add_test(NAME ${test_name} COMMAND ${test_name})
     endforeach()
 endif()
-

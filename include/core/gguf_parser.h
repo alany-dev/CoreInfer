@@ -19,8 +19,7 @@ struct TensorInfo
     {
         size_t elem_size = data_type_size(dtype);
         size_t num_elems = 1;
-        for (int64_t dim : dimensions)
-        {
+        for (int64_t dim : dimensions) {
             num_elems *= dim;
         }
         return elem_size * num_elems;

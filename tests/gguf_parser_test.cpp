@@ -8,7 +8,8 @@
 
 #include "core/gguf_parser.h"
 
-namespace {
+namespace
+{
 
 std::filesystem::path repo_root()
 {
@@ -57,7 +58,7 @@ TEST(GGUFParserTest, ParsesRealModelHeader)
     const uint64_t payload_size = file_size - info.offset;
 
     uint64_t previous_offset = 0;
-    bool first_tensor = true;
+    bool first_tensor        = true;
     for (const TensorInfo &tensor : info.tensors_info) {
         EXPECT_FALSE(tensor.name.empty());
         EXPECT_FALSE(tensor.dimensions.empty());
@@ -67,7 +68,7 @@ TEST(GGUFParserTest, ParsesRealModelHeader)
             EXPECT_LE(previous_offset, tensor.offset);
         }
         previous_offset = tensor.offset;
-        first_tensor = false;
+        first_tensor    = false;
     }
 }
 
@@ -80,7 +81,7 @@ TEST(GGUFParserTest, ReadsTensorPayloadFromRealModel)
     GGUFInfo &info = parser.info();
     ASSERT_FALSE(info.tensors_info.empty());
 
-    const TensorInfo &tensor = info.tensors_info.front();
+    const TensorInfo &tensor   = info.tensors_info.front();
     const size_t bytes_to_read = std::min<size_t>(tensor.bytes(), 64);
     ASSERT_GT(bytes_to_read, 0u);
 

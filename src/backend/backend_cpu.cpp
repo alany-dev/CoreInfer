@@ -4,44 +4,50 @@
 #include <unordered_set>
 
 #if defined(_WIN32)
-#include <windows.h>
+#    include <windows.h>
 #endif
 
-BackendInfo CPUBackendProvider::get_backend_info(int device_id) const {
-    size_t total = get_system_memory();
+BackendInfo CPUBackendProvider::get_backend_info(int device_id) const
+{
+    size_t total     = get_system_memory();
     size_t available = get_system_available_memory();
-    size_t used = total - available;
+    size_t used      = total - available;
     return BackendInfo{0, total, used, 0, 0, Device::CPU};
 }
 
-void CPUBackendProvider::print_device_info(int device_id) const {
+void CPUBackendProvider::print_device_info(int device_id) const
+{
     auto info = get_backend_info(device_id);
     std::println("  Device Name:       {}", get_cpu_name());
     std::println("  Physical Cores:    {}", get_physical_cores());
     std::println("  Logical Threads:   {}", get_thread_count());
-    std::println("  System Memory:     {:.1f} GB", static_cast<double>(info.total_memory) / (1ULL << 30));
-    std::println("  Available Memory:  {:.1f} GB", static_cast<double>(info.available_memory()) / (1ULL << 30));
+    std::println("  System Memory:     {:.1f} GB",
+                 static_cast<double>(info.total_memory) / (1ULL << 30));
+    std::println("  Available Memory:  {:.1f} GB",
+                 static_cast<double>(info.available_memory()) / (1ULL << 30));
 }
 
-size_t CPUBackendProvider::get_system_memory() {
-    #if defined(_WIN32)
-        MEMORYSTATUSEX status;
-        status.dwLength = sizeof(status);
-        GlobalMemoryStatusEx(&status);
-        return static_cast<size_t>(status.ullTotalPhys);
-    #elif defined(__linux__) || defined(__APPLE__)
-        long pages = sysconf(_SC_PHYS_PAGES);
-        long page_size = sysconf(_SC_PAGE_SIZE);
-        if (pages > 0 && page_size > 0) {
-            return static_cast<size_t>(pages) * static_cast<size_t>(page_size);
-        }
-        return 8ULL << 30;
-    #else
-        return 8ULL << 30;
-    #endif
+size_t CPUBackendProvider::get_system_memory()
+{
+#if defined(_WIN32)
+    MEMORYSTATUSEX status;
+    status.dwLength = sizeof(status);
+    GlobalMemoryStatusEx(&status);
+    return static_cast<size_t>(status.ullTotalPhys);
+#elif defined(__linux__) || defined(__APPLE__)
+    long pages     = sysconf(_SC_PHYS_PAGES);
+    long page_size = sysconf(_SC_PAGE_SIZE);
+    if (pages > 0 && page_size > 0) {
+        return static_cast<size_t>(pages) * static_cast<size_t>(page_size);
+    }
+    return 8ULL << 30;
+#else
+    return 8ULL << 30;
+#endif
 }
 
-size_t CPUBackendProvider::get_system_available_memory() {
+size_t CPUBackendProvider::get_system_available_memory()
+{
 #if defined(_WIN32)
     MEMORYSTATUSEX status;
     status.dwLength = sizeof(status);
@@ -62,7 +68,7 @@ size_t CPUBackendProvider::get_system_available_memory() {
     }
     return get_system_memory();
 #elif defined(__APPLE__)
-    long page_size = sysconf(_SC_PAGE_SIZE);
+    long page_size     = sysconf(_SC_PAGE_SIZE);
     int64_t free_pages = 0, inactive_pages = 0;
     size_t len = sizeof(int64_t);
     sysctlbyname("vm.page_free_count", &free_pages, &len, nullptr, 0);
@@ -73,16 +79,19 @@ size_t CPUBackendProvider::get_system_available_memory() {
 #endif
 }
 
-std::string CPUBackendProvider::get_cpu_name() {
+std::string CPUBackendProvider::get_cpu_name()
+{
 #if defined(_WIN32)
     HKEY hKey;
     char cpuName[256] = "Unknown CPU";
-    DWORD size = sizeof(cpuName);
+    DWORD size        = sizeof(cpuName);
     if (RegOpenKeyExA(HKEY_LOCAL_MACHINE,
-        "HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0",
-        0, KEY_READ, &hKey) == ERROR_SUCCESS) {
-        RegQueryValueExA(hKey, "ProcessorNameString", NULL, NULL,
-            (LPBYTE)cpuName, &size);
+                      "HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0",
+                      0,
+                      KEY_READ,
+                      &hKey)
+        == ERROR_SUCCESS) {
+        RegQueryValueExA(hKey, "ProcessorNameString", NULL, NULL, (LPBYTE)cpuName, &size);
         RegCloseKey(hKey);
     }
     return cpuName;
@@ -110,7 +119,8 @@ std::string CPUBackendProvider::get_cpu_name() {
 #endif
 }
 
-unsigned int CPUBackendProvider::get_thread_count() {
+unsigned int CPUBackendProvider::get_thread_count()
+{
 #if defined(_WIN32)
     SYSTEM_INFO si;
     GetSystemInfo(&si);
@@ -123,7 +133,8 @@ unsigned int CPUBackendProvider::get_thread_count() {
 #endif
 }
 
-unsigned int CPUBackendProvider::get_physical_cores() {
+unsigned int CPUBackendProvider::get_physical_cores()
+{
 #if defined(__linux__)
     std::ifstream cpuinfo("/proc/cpuinfo");
     std::unordered_set<std::string> cores;
@@ -144,14 +155,17 @@ unsigned int CPUBackendProvider::get_physical_cores() {
     GetSystemInfo(&si);
     DWORD length = 0;
     GetLogicalProcessorInformation(NULL, &length);
-    if (length == 0) return si.dwNumberOfProcessors;
+    if (length == 0)
+        return si.dwNumberOfProcessors;
     auto buffer = std::make_unique<char[]>(length);
-    auto info = reinterpret_cast<SYSTEM_LOGICAL_PROCESSOR_INFORMATION*>(buffer.get());
-    if (!GetLogicalProcessorInformation(info, &length)) return si.dwNumberOfProcessors;
+    auto info   = reinterpret_cast<SYSTEM_LOGICAL_PROCESSOR_INFORMATION *>(buffer.get());
+    if (!GetLogicalProcessorInformation(info, &length))
+        return si.dwNumberOfProcessors;
     unsigned int count = 0;
-    size_t offset = 0;
+    size_t offset      = 0;
     while (offset + sizeof(SYSTEM_LOGICAL_PROCESSOR_INFORMATION) <= length) {
-        if (info->Relationship == RelationProcessorCore) count++;
+        if (info->Relationship == RelationProcessorCore)
+            count++;
         offset += sizeof(SYSTEM_LOGICAL_PROCESSOR_INFORMATION);
         info++;
     }
@@ -161,9 +175,10 @@ unsigned int CPUBackendProvider::get_physical_cores() {
 #endif
 }
 
-
-static struct CPUBackendProviderRegistrar {
-    CPUBackendProviderRegistrar() {
+static struct CPUBackendProviderRegistrar
+{
+    CPUBackendProviderRegistrar()
+    {
         BackendRegistry::instance().register_provider(std::make_unique<CPUBackendProvider>());
     }
 } g_cpu_backend_registrar;
