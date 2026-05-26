@@ -10,6 +10,7 @@ shell/__pycache__/
 tutorial/
 temp/
 __pycache__
+openspec
 
 *.dot
 *.o

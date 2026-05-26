@@ -2,10 +2,10 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "CoreInfer: Build + Debug main",
+            "name": "CoreInfer: Debug main (CUDA)",
             "type": "cppdbg",
             "request": "launch",
-            "preLaunchTask": "CoreInfer: Build debug",
+            "preLaunchTask": "CoreInfer: Build CUDA Debug",
             "program": "${workspaceFolder}/build/cuda-debug/bin/main",
             "cwd": "${workspaceFolder}",
             "MIMode": "gdb",
@@ -23,12 +23,17 @@
                     "ignoreFailures": true
                 },
                 {
-                    "description": "Prefer stepping into source-backed code",
-                    "text": "set step-mode on",
+                    "description": "Add libstdc++ printer path",
+                    "text": "python import sys; sys.path.insert(0, '/usr/share/gcc/python')",
+                    "ignoreFailures": true
+                },
+                {
+                    "description": "Register libstdc++ pretty printers",
+                    "text": "python from libstdcxx.v6.printers import register_libstdcxx_printers; register_libstdcxx_printers(None)",
                     "ignoreFailures": true
                 }
             ],
-            "stopAtEntry": true,
+            "stopAtEntry": false,
             "externalConsole": false
         }
     ]

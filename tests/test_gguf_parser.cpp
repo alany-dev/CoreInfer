@@ -88,9 +88,3 @@ TEST(GGUFParserTest, ReadsTensorPayloadFromRealModel)
     std::vector<std::byte> buffer(bytes_to_read);
     EXPECT_NO_THROW(parser.read_tensor_data(tensor.offset, buffer.data(), buffer.size(), nullptr));
 }
-
-int main(int argc, char **argv)
-{
-    ::testing::InitGoogleTest(&argc, argv);
-    return RUN_ALL_TESTS();
-}

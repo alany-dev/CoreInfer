@@ -66,37 +66,32 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd "${script_dir}/.." && pwd)"
 cd "${repo_root}"
 
-declare -a find_args=(
-    .
-    "(" -type d
-        "("
-            -name .git
-            -o -name third_party
-            -o -name third_party_install
-            -o -name build
-            -o -name build-\*
-            -o -name cmake-build-\*
-        ")"
-        -prune
-    ")"
-    -o
-    "(" -type f
-        "("
-            -name "*.h"
-            -o -name "*.hh"
-            -o -name "*.hpp"
-            -o -name "*.c"
-            -o -name "*.cc"
-            -o -name "*.cpp"
-            -o -name "*.cxx"
-            -o -name "*.cu"
-            -o -name "*.cuh"
-        ")"
-        -print0
-    ")"
+declare -a tracked_globs=(
+    "*.h"
+    "*.hh"
+    "*.hpp"
+    "*.c"
+    "*.cc"
+    "*.cpp"
+    "*.cxx"
+    "*.cu"
+    "*.cuh"
+)
+declare -a source_roots=(
+    include
+    src
+    tests
 )
 
-mapfile -d '' -t files < <(find "${find_args[@]}")
+declare -a git_pathspecs=()
+for root in "${source_roots[@]}"; do
+    for pattern in "${tracked_globs[@]}"; do
+        git_pathspecs+=("${root}/**/${pattern}")
+    done
+done
+git_pathspecs+=(":(exclude)include/3rd/**")
+
+mapfile -d '' -t files < <(git ls-files -z -- "${git_pathspecs[@]}")
 
 if [[ ${#files[@]} -eq 0 ]]; then
     echo "No source files matched clang-format."

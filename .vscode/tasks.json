@@ -2,15 +2,15 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "CoreInfer: Build debug",
+            "label": "CoreInfer: Build CUDA Debug",
             "type": "process",
-            "command": "python",
+            "command": "python3",
             "args": [
                 "build.py",
-                "--tests",
                 "--backend",
                 "cuda",
-                "--debug"
+                "--debug",
+                "--tests"
             ],
             "options": {
                 "cwd": "${workspaceFolder}"
